@@ -33,7 +33,74 @@ package megamek.common.rules.core;
  */
 
 
+import megamek.common.planetaryConditions.PlanetaryConditions;
 import megamek.common.rules.RulesEnvironment;
+import megamek.common.units.Entity;
+import megamek.common.units.Mek;
 
 public class CoreRulesEnvironment extends RulesEnvironment {
+
+    /**
+     * Core Rulebook p. 121: if gravity is outside Terran standard, a jumping
+     * A unit requires a PSR with a -1 modifier.
+     */
+    @Override
+    public int getGravityPilotPenalty(PlanetaryConditions conditions) {
+        float gravity = conditions.getGravity();
+        float rounded = Math.round(gravity * 10.0f) / 10.0f;
+        return (rounded == 1.0f) ? 0 : 1;
+    }
+
+    /**
+     * Core Rulebook p. 121: gale-force wind gives a unit not inside a building
+     * a +1 PSR modifier.
+     */
+    @Override
+    public int getWindPilotPenalty(PlanetaryConditions conditions, Entity entity) {
+        if (conditions.getWind().isModerateGale() && entity instanceof Mek) {
+            return 1;
+        }
+        return 0;
+    }
+
+    /**
+     * Core Rulebook battlefield conditions replace the Total Warfare weather
+     * tables. The remaining PlanetaryConditions data is kept in the shared data
+     * object for save compatibility.
+     */
+    @Override
+    public int getMovementMods(PlanetaryConditions conditions, Entity entity) {
+        return 0;
+    }
+
+    @Override
+    public int getExtremeHeatBuildup(PlanetaryConditions conditions) {
+        return conditions.getExtremeHeatLevel() * 2;
+    }
+
+    @Override
+    public int getExtremeColdDissipation(PlanetaryConditions conditions) {
+        return conditions.getExtremeColdLevel() * 2;
+    }
+
+    @Override
+    public int getExtremeTemperatureAvoidModifier(PlanetaryConditions conditions) {
+        if (conditions.getExtremeHeatLevel() > 0) {
+            return conditions.getExtremeHeatLevel();
+        }
+        return -conditions.getExtremeColdLevel();
+    }
+
+    @Override
+    public int getExtremeColdLifeSupportDamage(PlanetaryConditions conditions, int heat) {
+        int hits = conditions.getExtremeColdLevel();
+        int negated = (heat >= 21) ? 3 : (heat >= 11) ? 2 : (heat >= 5) ? 1 : 0;
+        return Math.max(0, hits - negated);
+    }
+
+    @Override
+    public int getExtremeHeatLifeSupportExtraDamage(PlanetaryConditions conditions, int heat,
+          int normalLifeSupportDamage) {
+        return (normalLifeSupportDamage > 0) ? conditions.getExtremeHeatLevel() : 0;
+    }
 }

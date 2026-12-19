@@ -34,6 +34,55 @@ package megamek.common.rules.totalwarfare;
 
 
 import megamek.common.rules.RulesEnvironment;
+import megamek.common.planetaryConditions.PlanetaryConditions;
+import megamek.common.units.Entity;
 
 public class TWRulesEnvironment extends RulesEnvironment {
+
+    @Override
+    public int getGravityPilotPenalty(PlanetaryConditions conditions) {
+        return (int) Math.floor(Math.abs(conditions.getGravity() - 1.0f) / 0.5f);
+    }
+
+    @Override
+    public int getWindPilotPenalty(PlanetaryConditions conditions, Entity entity) {
+        return conditions.getLegacyWindPilotPenalty(entity);
+    }
+
+    @Override
+    public int getMovementMods(PlanetaryConditions conditions, Entity entity) {
+        return conditions.getLegacyMovementMods(entity);
+    }
+
+    @Override
+    public int getExtremeHeatBuildup(PlanetaryConditions conditions) {
+        if (conditions.getTemperature() <= 50) {
+            return 0;
+        }
+        return conditions.getTemperatureDifference(50, -30);
+    }
+
+    @Override
+    public int getExtremeColdDissipation(PlanetaryConditions conditions) {
+        if (conditions.getTemperature() >= -30) {
+            return 0;
+        }
+        return conditions.getTemperatureDifference(50, -30);
+    }
+
+    @Override
+    public int getExtremeTemperatureAvoidModifier(PlanetaryConditions conditions) {
+        return 0;
+    }
+
+    @Override
+    public int getExtremeColdLifeSupportDamage(PlanetaryConditions conditions, int heat) {
+        return 0;
+    }
+
+    @Override
+    public int getExtremeHeatLifeSupportExtraDamage(PlanetaryConditions conditions, int heat,
+          int normalLifeSupportDamage) {
+        return 0;
+    }
 }

@@ -33,5 +33,52 @@ package megamek.common.rules;
  */
 
 
+import megamek.common.planetaryConditions.PlanetaryConditions;
+import megamek.common.units.Entity;
+
 public abstract class RulesEnvironment {
+
+    /**
+     * Gets the piloting skill roll penalty for the current gravity.
+     * PlanetaryConditions remains the data holder; the rules implementation determines
+     * which edition's gravity calculations apply.
+     */
+    public abstract int getGravityPilotPenalty(PlanetaryConditions conditions);
+
+    /**
+     * Gets the piloting skill roll penalty imposed by wind.
+     */
+    public abstract int getWindPilotPenalty(PlanetaryConditions conditions, Entity entity);
+
+    /**
+     * Gets the movement modifier imposed by planetary and weather conditions.
+     */
+    public abstract int getMovementMods(PlanetaryConditions conditions, Entity entity);
+
+    /**
+     * Heat applied by extreme heat during the Heat Phase.
+     */
+    public abstract int getExtremeHeatBuildup(PlanetaryConditions conditions);
+
+    /**
+     * Heat dissipated by extreme cold during the Heat Phase.
+     */
+    public abstract int getExtremeColdDissipation(PlanetaryConditions conditions);
+
+    /**
+     * Modifier to shutdown and ammunition-explosion avoid numbers.
+     * Positive values apply to extreme heat; negative values apply to extreme cold.
+     */
+    public abstract int getExtremeTemperatureAvoidModifier(PlanetaryConditions conditions);
+
+    /**
+     * Additional life-support damage from extreme cold.
+     */
+    public abstract int getExtremeColdLifeSupportDamage(PlanetaryConditions conditions, int heat);
+
+    /**
+     * Additional life-support damage from extreme heat.
+     */
+    public abstract int getExtremeHeatLifeSupportExtraDamage(PlanetaryConditions conditions, int heat,
+          int normalLifeSupportDamage);
 }

@@ -80,6 +80,8 @@ public class PlanetaryConditions implements Serializable {
     private Fog fog = Fog.FOG_NONE;
     private int temperature = 25;
     private int oldTemperature = 25;
+    private int extremeHeatLevel;
+    private int extremeColdLevel;
 
     public static final int BLACK_ICE_TEMP = -30;
     private float gravity = (float) 1.0;
@@ -126,6 +128,8 @@ public class PlanetaryConditions implements Serializable {
         atmosphere = other.atmosphere;
         atmosphericTaint = other.atmosphericTaint;
         temperature = other.temperature;
+        extremeHeatLevel = other.extremeHeatLevel;
+        extremeColdLevel = other.extremeColdLevel;
         gravity = other.gravity;
         emi = other.emi;
         fog = other.fog;
@@ -152,6 +156,8 @@ public class PlanetaryConditions implements Serializable {
         atmosphere = conditions.atmosphere;
         atmosphericTaint = conditions.atmosphericTaint;
         temperature = conditions.temperature;
+        extremeHeatLevel = conditions.extremeHeatLevel;
+        extremeColdLevel = conditions.extremeColdLevel;
         gravity = conditions.gravity;
         emi = conditions.emi;
         fog = conditions.fog;
@@ -365,13 +371,21 @@ public class PlanetaryConditions implements Serializable {
      * below 1 (rounding up)
      */
     public int getGravityPilotPenalty() {
-        return (int) Math.floor(Math.abs(gravity - 1.0) / 0.5);
+        return Game.rulesManager.getRulesConditions().getGravityPilotPenalty(this);
     }
 
     /**
      * piloting penalty for wind
      */
     public int getWindPilotPenalty(Entity en) {
+        return Game.rulesManager.getRulesConditions().getWindPilotPenalty(this, en);
+    }
+
+    /**
+     * The legacy Total Warfare wind PSR penalties.
+     * Used by TWRulesEnvironment when Total Warfare rules are active.
+     */
+    public int getLegacyWindPilotPenalty(Entity en) {
         int penalty = 0;
 
         switch (wind) {
@@ -555,6 +569,14 @@ public class PlanetaryConditions implements Serializable {
      * @return an <code>int</code> with the modifier to movement
      */
     public int getMovementMods(Entity en) {
+        return Game.rulesManager.getRulesConditions().getMovementMods(this, en);
+    }
+
+    /**
+     * The legacy Total Warfare movement modifiers.
+     * Used by TWRulesEnvironment when Total Warfare rules are active.
+     */
+    public int getLegacyMovementMods(Entity en) {
         int mod = 0;
 
         // weather mods are calculated based on conditional effects ie extreme temperatures, wind
@@ -954,10 +976,44 @@ public class PlanetaryConditions implements Serializable {
 
     public void setTemperature(int tem) {
         temperature = tem;
+        if (tem > 50) {
+            extremeHeatLevel = Math.min(3, Math.max(1, (tem - 40) / 10));
+            extremeColdLevel = 0;
+        } else if (tem < -30) {
+            extremeColdLevel = Math.min(3, Math.max(1, (-tem - 20) / 10));
+            extremeHeatLevel = 0;
+        } else {
+            extremeHeatLevel = 0;
+            extremeColdLevel = 0;
+        }
     }
 
     public int getTemperature() {
         return temperature;
+    }
+
+    public void setExtremeHeatLevel(int level) {
+        extremeHeatLevel = Math.max(0, Math.min(3, level));
+        if (extremeHeatLevel > 0) {
+            extremeColdLevel = 0;
+            temperature = 50 + (extremeHeatLevel * 10);
+        }
+    }
+
+    public int getExtremeHeatLevel() {
+        return extremeHeatLevel;
+    }
+
+    public void setExtremeColdLevel(int level) {
+        extremeColdLevel = Math.max(0, Math.min(3, level));
+        if (extremeColdLevel > 0) {
+            extremeHeatLevel = 0;
+            temperature = -30 - (extremeColdLevel * 10);
+        }
+    }
+
+    public int getExtremeColdLevel() {
+        return extremeColdLevel;
     }
 
 
