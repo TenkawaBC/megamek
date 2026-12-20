@@ -29881,11 +29881,14 @@ public class TWGameManager extends AbstractGameManager {
                         // Ignore this if no damage would be dealt
                         rollTarget = entity.getBasePilotingRoll(moveType);
                         entity.addPilotingModifierForTerrain(rollTarget, step);
-                        int gravMod = game.getPlanetaryConditions().getGravityPilotPenalty();
+                        int gravMod =
+                              game.getPlanetaryConditions()
+                                    .getGravityPilotPenalty(moveType.equals(EntityMovementType.MOVE_JUMP));
                         if ((gravMod != 0) && !game.getBoard().isSpace()) {
                             rollTarget.addModifier(gravMod, game.getPlanetaryConditions().getGravity() + "G gravity");
                         }
                         rollTarget.append(new PilotingRollData(entity.getId(), 0, "jumped in high gravity"));
+                        //CORE2 needs removal
                         game.addExtremeGravityPSR(rollTarget);
                     }
                 }

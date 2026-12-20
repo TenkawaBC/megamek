@@ -833,9 +833,9 @@ class HeatResolver extends AbstractTWRuleHandler {
                       Game.rulesManager.getRulesHeat().checkLifeSupportHeat(damageHeat,
                       torsoMountedCockpit, mtHeat, entity.hasAbility(OptionsConstants.MD_PAIN_SHUNT));
                 int normalDamage = (lifeSupportHeat != null) ? lifeSupportHeat.damageAmount() : 0;
-                int extremeColdDamage = Game.rulesManager.getRulesConditions()
+                int extremeColdDamage = Game.rulesManager.getRulesEnvironment()
                       .getExtremeColdLifeSupportDamage(getGame().getPlanetaryConditions(), damageHeat);
-                int extremeHeatDamage = Game.rulesManager.getRulesConditions()
+                int extremeHeatDamage = Game.rulesManager.getRulesEnvironment()
                       .getExtremeHeatLifeSupportExtraDamage(getGame().getPlanetaryConditions(), damageHeat,
                             normalDamage);
                 int totalDamageToCrew = normalDamage + extremeColdDamage + extremeHeatDamage;
@@ -1336,8 +1336,8 @@ class HeatResolver extends AbstractTWRuleHandler {
     void adjustHeatExtremeTemp(Entity entity, Vector<Report> vPhaseReport) {
         Report report;
         PlanetaryConditions conditions = getGame().getPlanetaryConditions();
-        int heatToApply = Game.rulesManager.getRulesConditions().getExtremeHeatBuildup(conditions);
-        int coldDissipation = Game.rulesManager.getRulesConditions().getExtremeColdDissipation(conditions);
+        int heatToApply = Game.rulesManager.getRulesEnvironment().getExtremeHeatBuildup(conditions);
+        int coldDissipation = Game.rulesManager.getRulesEnvironment().getExtremeColdDissipation(conditions);
         if (entity.isSpaceborne() || ((heatToApply == 0) && (coldDissipation == 0))) {
             return;
         }
@@ -1376,7 +1376,7 @@ class HeatResolver extends AbstractTWRuleHandler {
         boolean usesAvoidingShutdown = Game.rulesManager.getRulesHeat().usesAvoidingShutdown(isAvoidingShutdownOptionOn);
         TargetRoll target = HeatShutdownTargets.shutdownAvoidance(entity.heat, entity.getCrew().getPiloting(),
               hotDogModifier, usesAvoidingShutdown);
-        int extremeTemperatureModifier = Game.rulesManager.getRulesConditions()
+        int extremeTemperatureModifier = Game.rulesManager.getRulesEnvironment()
               .getExtremeTemperatureAvoidModifier(getGame().getPlanetaryConditions());
         if (extremeTemperatureModifier != 0) {
             String modifierName = (extremeTemperatureModifier > 0)

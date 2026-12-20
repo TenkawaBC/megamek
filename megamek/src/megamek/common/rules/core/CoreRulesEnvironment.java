@@ -33,7 +33,9 @@ package megamek.common.rules.core;
  */
 
 
+import megamek.common.planetaryConditions.Light;
 import megamek.common.planetaryConditions.PlanetaryConditions;
+import megamek.common.planetaryConditions.Wind;
 import megamek.common.rules.RulesEnvironment;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
@@ -45,10 +47,12 @@ public class CoreRulesEnvironment extends RulesEnvironment {
      * A unit requires a PSR with a -1 modifier.
      */
     @Override
-    public int getGravityPilotPenalty(PlanetaryConditions conditions) {
+    public int getGravityPilotPenalty(PlanetaryConditions conditions, boolean isJumping) {
         float gravity = conditions.getGravity();
-        float rounded = Math.round(gravity * 10.0f) / 10.0f;
-        return (rounded == 1.0f) ? 0 : 1;
+        if (gravity >= 0.95f && gravity <= 1.04f) {
+            return 0;
+        }
+        return isJumping ? 1 : 0;
     }
 
     /**
@@ -56,8 +60,8 @@ public class CoreRulesEnvironment extends RulesEnvironment {
      * a +1 PSR modifier.
      */
     @Override
-    public int getWindPilotPenalty(PlanetaryConditions conditions, Entity entity) {
-        if (conditions.getWind().isModerateGale() && entity instanceof Mek) {
+    public int getWindPilotPenalty(Wind wind, Entity entity) {
+        if (wind != Wind.CALM && entity instanceof Mek) {
             return 1;
         }
         return 0;
@@ -102,5 +106,13 @@ public class CoreRulesEnvironment extends RulesEnvironment {
     public int getExtremeHeatLifeSupportExtraDamage(PlanetaryConditions conditions, int heat,
           int normalLifeSupportDamage) {
         return (normalLifeSupportDamage > 0) ? conditions.getExtremeHeatLevel() : 0;
+    }
+
+    /**
+     * Core Rulebook p.121: No night penalties
+     */
+    @Override
+    public int getLightHitPenalty(Light light, boolean isWeapon) {
+        return 0;
     }
 }

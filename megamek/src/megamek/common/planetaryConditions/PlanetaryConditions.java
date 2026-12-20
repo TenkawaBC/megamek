@@ -44,10 +44,16 @@ import java.util.Set;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.annotation.Nullable;
 import megamek.common.Messages;
-import megamek.common.battleArmor.BattleArmor;
 import megamek.common.compute.Compute;
 import megamek.common.game.Game;
-import megamek.common.units.*;
+import megamek.common.units.ConvInfantry;
+import megamek.common.units.CrewArmorKitRules;
+import megamek.common.units.Dropship;
+import megamek.common.units.Entity;
+import megamek.common.units.EnvironmentalSealingRules;
+import megamek.common.units.Jumpship;
+import megamek.common.units.Mek;
+import megamek.common.units.Tank;
 
 
 /**
@@ -298,26 +304,7 @@ public class PlanetaryConditions implements Serializable {
      * to-hit penalty for light TO:AR 6th ed. p. 56
      */
     public int getLightHitPenalty(boolean isWeapon) {
-        int penalty = 0;
-        if (isWeapon) {
-            if (getLight().isDusk()) {
-                penalty = 1;
-            } else if (getLight().isFullMoonOrGlare()) {
-                penalty = 2;
-            } else if (getLight().isMoonlessOrSolarFlare()) {
-                penalty = 3;
-            } else if (getLight().isPitchBack()) {
-                penalty = 4;
-            }
-        } else {
-            if (getLight().isMoonlessOrSolarFlare()) {
-                penalty = 1;
-            } else if (getLight().isPitchBack()) {
-                penalty = 2;
-            }
-        }
-
-        return penalty;
+        return Game.rulesManager.getRulesEnvironment().getLightHitPenalty(getLight(), isWeapon);
     }
 
     /**
@@ -370,54 +357,15 @@ public class PlanetaryConditions implements Serializable {
      * gravity penalties to PSRs According to email from TPTB, you apply a penalty for every 0.5 gravities above or
      * below 1 (rounding up)
      */
-    public int getGravityPilotPenalty() {
-        return Game.rulesManager.getRulesConditions().getGravityPilotPenalty(this);
+    public int getGravityPilotPenalty(boolean isJumping) {
+        return Game.rulesManager.getRulesEnvironment().getGravityPilotPenalty(this, isJumping);
     }
 
     /**
      * piloting penalty for wind
      */
     public int getWindPilotPenalty(Entity en) {
-        return Game.rulesManager.getRulesConditions().getWindPilotPenalty(this, en);
-    }
-
-    /**
-     * The legacy Total Warfare wind PSR penalties.
-     * Used by TWRulesEnvironment when Total Warfare rules are active.
-     */
-    public int getLegacyWindPilotPenalty(Entity en) {
-        int penalty = 0;
-
-        switch (wind) {
-            case MOD_GALE:
-                if ((en instanceof VTOL) || en.getMovementMode().isWiGE()) {
-                    penalty = 1;
-                }
-                break;
-            case STRONG_GALE:
-                if ((en instanceof VTOL) || en.getMovementMode().isHoverOrWiGE()) {
-                    penalty = 2;
-                } else if ((en instanceof Mek) || (en.isAirborne())) {
-                    penalty = 1;
-                }
-                break;
-            case STORM:
-                if ((en instanceof VTOL) || (en instanceof Mek) || en.getMovementMode().isHoverOrWiGE()) {
-                    penalty = 3;
-                } else if (en.isAirborne()) {
-                    penalty = 2;
-                }
-                break;
-            case TORNADO_F1_TO_F3:
-                penalty = 3;
-                break;
-            case TORNADO_F4:
-                penalty = 5;
-                break;
-            default:
-                break;
-        }
-        return penalty;
+        return Game.rulesManager.getRulesEnvironment().getWindPilotPenalty(wind, en);
     }
 
     public void determineWind() {
@@ -569,71 +517,7 @@ public class PlanetaryConditions implements Serializable {
      * @return an <code>int</code> with the modifier to movement
      */
     public int getMovementMods(Entity en) {
-        return Game.rulesManager.getRulesConditions().getMovementMods(this, en);
-    }
-
-    /**
-     * The legacy Total Warfare movement modifiers.
-     * Used by TWRulesEnvironment when Total Warfare rules are active.
-     */
-    public int getLegacyMovementMods(Entity en) {
-        int mod = 0;
-
-        // weather mods are calculated based on conditional effects ie extreme temperatures, wind
-
-        // wind mods
-        switch (wind) {
-            case LIGHT_GALE:
-                if (!(en instanceof BattleArmor) && en.getMovementMode().isJumpOrLegInfantry()) {
-                    mod -= 1;
-                }
-                break;
-            case MOD_GALE:
-                if (en.isConventionalInfantry()) {
-                    mod -= 1;
-                }
-                break;
-            case STRONG_GALE:
-            case STORM:
-                if (en instanceof BattleArmor) {
-                    mod -= 1;
-                } else if (en instanceof Infantry) {
-                    mod -= 2;
-                }
-                break;
-            case TORNADO_F1_TO_F3:
-                if (en.isAirborne()) {
-                    mod -= 1;
-                } else {
-                    mod -= 2;
-                }
-                break;
-            default:
-        }
-
-        // atmospheric pressure mods
-        switch (atmosphere) {
-            case THIN:
-                if (en.getMovementMode().isHoverVTOLOrWiGE()) {
-                    mod -= 2;
-                }
-                break;
-            case HIGH:
-            case VERY_HIGH:
-                if (en.getMovementMode().isHoverVTOLOrWiGE()) {
-                    mod += 1;
-                }
-                break;
-            default:
-        }
-
-        // temperature difference
-        boolean InfantryNotXCT = en instanceof ConvInfantry infantry && !infantry.isXCT();
-        if ((en instanceof Tank) || InfantryNotXCT || (en instanceof ProtoMek)) {
-            mod -= Math.abs(getTemperatureDifference(50, -30));
-        }
-
-        return mod;
+        return Game.rulesManager.getRulesEnvironment().getMovementMods(this, en);
     }
 
     /**

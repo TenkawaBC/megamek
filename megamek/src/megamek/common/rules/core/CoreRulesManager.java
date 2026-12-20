@@ -121,13 +121,6 @@ public class CoreRulesManager implements RulesManager {
 
     /**
      * {@inheritDoc}
-     * Returns the Core Rules implementation for planetary conditions.
-     */
-    @Override
-    public RulesEnvironment getRulesConditions() { return coreRulesEnvironment; }
-
-    /**
-     * {@inheritDoc}
      * Returns the Core Rules implementation for equipment behavior.
      */
     public RulesEquipment getRulesEquipment() { return coreRulesEquipment; }

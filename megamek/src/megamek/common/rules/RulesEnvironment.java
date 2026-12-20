@@ -33,7 +33,9 @@ package megamek.common.rules;
  */
 
 
+import megamek.common.planetaryConditions.Light;
 import megamek.common.planetaryConditions.PlanetaryConditions;
+import megamek.common.planetaryConditions.Wind;
 import megamek.common.units.Entity;
 
 public abstract class RulesEnvironment {
@@ -43,12 +45,12 @@ public abstract class RulesEnvironment {
      * PlanetaryConditions remains the data holder; the rules implementation determines
      * which edition's gravity calculations apply.
      */
-    public abstract int getGravityPilotPenalty(PlanetaryConditions conditions);
+    public abstract int getGravityPilotPenalty(PlanetaryConditions conditions, boolean isJumping);
 
     /**
      * Gets the piloting skill roll penalty imposed by wind.
      */
-    public abstract int getWindPilotPenalty(PlanetaryConditions conditions, Entity entity);
+    public abstract int getWindPilotPenalty(Wind wind, Entity entity);
 
     /**
      * Gets the movement modifier imposed by planetary and weather conditions.
@@ -81,4 +83,14 @@ public abstract class RulesEnvironment {
      */
     public abstract int getExtremeHeatLifeSupportExtraDamage(PlanetaryConditions conditions, int heat,
           int normalLifeSupportDamage);
+
+    /**
+     * Gets the to-hit penalty for light conditions.
+     *
+     * @param light
+     * @param isWeapon
+     *
+     * @return
+     */
+    public abstract int getLightHitPenalty(Light light, boolean isWeapon);
 }

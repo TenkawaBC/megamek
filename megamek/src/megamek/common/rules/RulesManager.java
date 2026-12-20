@@ -97,13 +97,6 @@ public interface RulesManager {
     public RulesEnvironment getRulesEnvironment();
 
     /**
-     * Provides access to battlefield and planetary condition rules.
-     *
-     * @return the planetary conditions rules implementation in use
-     */
-    public RulesEnvironment getRulesConditions();
-
-    /**
      * Provides access to the rules governing equipment behavior,
      * including special gear, systems, and non‑weapon items.
      *

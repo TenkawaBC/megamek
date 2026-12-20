@@ -65,17 +65,8 @@ import megamek.client.ui.util.UIUtil.TipLabel;
 import megamek.codeUtilities.MathUtility;
 import megamek.common.Configuration;
 import megamek.common.game.Game;
+import megamek.common.planetaryConditions.*;
 import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.planetaryConditions.Atmosphere;
-import megamek.common.planetaryConditions.AtmosphericTaint;
-import megamek.common.planetaryConditions.BlowingSand;
-import megamek.common.planetaryConditions.EMI;
-import megamek.common.planetaryConditions.Fog;
-import megamek.common.planetaryConditions.Light;
-import megamek.common.planetaryConditions.PlanetaryConditions;
-import megamek.common.planetaryConditions.Weather;
-import megamek.common.planetaryConditions.Wind;
-import megamek.common.planetaryConditions.WindDirection;
 import megamek.common.util.ImageUtil;
 import megamek.common.util.StringUtil;
 import megamek.common.util.fileUtils.MegaMekFile;
@@ -314,6 +305,7 @@ public class PlanetaryConditionsDialog extends ClientDialog implements FocusList
         chkBlowingSands.setSelected(conditions.isBlowingSand());
         chkShiftWindDir.setSelected(conditions.shiftingWindDirection());
         chkShiftWindStr.setSelected(conditions.shiftingWindStrength());
+        //CORE2
         if (Game.rulesManager instanceof CoreRulesManager) {
             int level = conditions.getExtremeHeatLevel();
             if (level == 0) {

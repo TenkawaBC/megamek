@@ -96,13 +96,6 @@ public class TWRulesManager implements RulesManager {
 
     /**
      * {@inheritDoc}
-     * Returns the Total Warfare implementation for planetary conditions.
-     */
-    @Override
-    public RulesEnvironment getRulesConditions() { return twRulesEnvironment; }
-
-    /**
-     * {@inheritDoc}
      * Returns the Total Warfare implementation for equipment behavior.
      */
     public RulesEquipment getRulesEquipment() { return twRulesEquipment; }

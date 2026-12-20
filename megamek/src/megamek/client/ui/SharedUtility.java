@@ -442,7 +442,7 @@ public class SharedUtility {
                             rollTarget = entity.getBasePilotingRoll(md.getLastStepMovementType());
                             entity.addPilotingModifierForTerrain(rollTarget, step);
                             int gravMod = game.getPlanetaryConditions()
-                                  .getGravityPilotPenalty();
+                                  .getGravityPilotPenalty(moveType == EntityMovementType.MOVE_JUMP);
                             if ((gravMod != 0) && !board.isSpace()) {
                                 rollTarget.addModifier(gravMod, game
                                       .getPlanetaryConditions().getGravity()

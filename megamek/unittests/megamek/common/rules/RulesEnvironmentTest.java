@@ -22,10 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import megamek.common.planetaryConditions.Light;
 import megamek.common.rules.core.CoreRulesEnvironment;
 import megamek.common.rules.totalwarfare.TWRulesEnvironment;
 import megamek.common.planetaryConditions.PlanetaryConditions;
 import megamek.common.planetaryConditions.Wind;
+import megamek.common.units.BipedMek;
+import megamek.common.units.Mek;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -57,13 +60,24 @@ class RulesEnvironmentTest {
 
         CoreRulesEnvironment core = new CoreRulesEnvironment();
         TWRulesEnvironment totalWarfare = new TWRulesEnvironment();
+        Mek mek = new BipedMek();
 
         assertInstanceOf(RulesEnvironment.class, core);
         assertInstanceOf(RulesEnvironment.class, totalWarfare);
-        assertEquals(1, core.getGravityPilotPenalty(conditions),
+        assertEquals(1, core.getGravityPilotPenalty(conditions, true),
               "Core gravity outside Terran standard imposes a jumping PSR.");
-        assertEquals(0, totalWarfare.getGravityPilotPenalty(conditions),
+        assertEquals(0, core.getGravityPilotPenalty(conditions, false),
+              "Core gravity only imposes this penalty on jumping movement.");
+        assertEquals(0, totalWarfare.getGravityPilotPenalty(conditions, true),
               "Legacy Total Warfare gravity used 0.5G thresholds.");
+        assertEquals(1, core.getWindPilotPenalty(Wind.MOD_GALE, mek),
+              "Core moderate gale imposes a PSR modifier on a BattleMech.");
+        assertEquals(0, totalWarfare.getWindPilotPenalty(Wind.MOD_GALE, mek),
+              "Legacy Total Warfare moderate gale does not affect a Mek.");
+        assertEquals(0, core.getLightHitPenalty(Light.PITCH_BLACK, true),
+              "Core night does not apply a night to-hit penalty.");
+        assertEquals(1, totalWarfare.getLightHitPenalty(Light.DUSK, true),
+              "Total Warfare dusk imposes a weapon to-hit penalty.");
 
         PlanetaryConditions cold = new PlanetaryConditions();
         cold.setExtremeColdLevel(3);
@@ -74,5 +88,15 @@ class RulesEnvironmentTest {
         assertEquals(-3, core.getExtremeTemperatureAvoidModifier(cold));
         assertEquals(4, core.getExtremeHeatBuildup(heat));
         assertEquals(2, core.getExtremeTemperatureAvoidModifier(heat));
+        assertEquals(2, core.getExtremeColdLifeSupportDamage(cold, 10));
+        assertEquals(2, core.getExtremeHeatLifeSupportExtraDamage(heat, 15, 1));
+
+        PlanetaryConditions totalWarfareHeat = new PlanetaryConditions();
+        totalWarfareHeat.setTemperature(60);
+        PlanetaryConditions totalWarfareCold = new PlanetaryConditions();
+        totalWarfareCold.setTemperature(-40);
+        assertEquals(1, totalWarfare.getExtremeHeatBuildup(totalWarfareHeat));
+        assertEquals(1, totalWarfare.getExtremeColdDissipation(totalWarfareCold));
+        assertEquals(0, totalWarfare.getExtremeTemperatureAvoidModifier(totalWarfareHeat));
     }
 }
