@@ -284,6 +284,7 @@ public class TWGameManager extends AbstractGameManager {
     private BuildingEditHandler buildingEditHandler;
     private final InfantryActionTracker infantryActionTracker = new InfantryActionTracker();
     private final BuildingCollapseHandler buildingCollapseHandler = new BuildingCollapseHandler(this);
+    private final CoreUrbanCombatHandler coreUrbanCombatHandler = new CoreUrbanCombatHandler(this);
     private final AirborneVehicleCrashHandler airborneVehicleCrashHandler = new AirborneVehicleCrashHandler(this);
     private final PlanetaryConditionsHandler conditionsHandler = new PlanetaryConditionsHandler(this);
     private final DeploymentProcessor deploymentProcessor = new DeploymentProcessor(this);
@@ -9830,16 +9831,21 @@ public class TWGameManager extends AbstractGameManager {
         if (bldg != null) {
             if (destHex.terrainLevel(Terrains.BLDG_ELEV) > oldElev) {
                 // whoops, into the building we go
-                passBuildingWall(entity,
-                      game.getBoard(entity).getBuildingAt(dest),
-                      src,
-                      dest,
-                      1,
-                      "displaced into",
-                      Math.abs(entity.getFacing() - src.direction(dest)) == 3,
-                      entity.moved,
-                      true,
-                      displacementReport);
+                if (CoreUrbanCombatHandler.appliesTo(entity)) {
+                    coreUrbanCombatHandler.enterBuilding((Mek) entity, bldg, src, dest, entity.moved, true,
+                          displacementReport);
+                } else {
+                    passBuildingWall(entity,
+                          bldg,
+                          src,
+                          dest,
+                          1,
+                          "displaced into",
+                          Math.abs(entity.getFacing() - src.direction(dest)) == 3,
+                          entity.moved,
+                          true,
+                          displacementReport);
+                }
             }
             checkBuildingCollapseWhileMoving(bldg, entity, dest);
         }
@@ -28925,6 +28931,12 @@ public class TWGameManager extends AbstractGameManager {
                 report.subject = entity.getId();
             }
             buildingReport.addAll(vBuildingDamageReport);
+        } else if (CoreUrbanCombatHandler.appliesTo(entity)) {
+            // Core has no wall damage; leaving a building hex needs no roll
+            if (entering) {
+                coreUrbanCombatHandler.enterBuilding((Mek) entity, bldg, lastPos, curPos, overallMoveType, false,
+                      buildingReport);
+            }
         } else {
             // Need to roll based on building type.
             PilotingRollData psr = entity.rollMovementInBuilding(bldg, distance, why, overallMoveType);
@@ -29060,6 +29072,10 @@ public class TWGameManager extends AbstractGameManager {
         return vehicleMotiveDamage(tank, 0);
     }
 
+    Roll rollDestroyCheck() {
+        return Compute.rollD6(2);
+    }
+
     /**
      * check if a building collapses because of a moving entity
      *
@@ -29076,7 +29092,9 @@ public class TWGameManager extends AbstractGameManager {
         entity.setPosition(curPos);
 
         // Check for collapse of this building due to overloading, and return.
-        boolean rv = buildingCollapseHandler.checkForCollapse(bldg, curPos, true, mainPhaseReport);
+        boolean rv = CoreUrbanCombatHandler.appliesTo(entity)
+              ? coreUrbanCombatHandler.arriveOnStructure((Mek) entity, bldg, curPos, mainPhaseReport)
+              : buildingCollapseHandler.checkForCollapse(bldg, curPos, true, mainPhaseReport);
 
         // If the entity was not displaced and didn't fall, move it back where it was
         if (curPos.equals(entity.getPosition()) && !entity.isProne()) {

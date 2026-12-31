@@ -84,7 +84,7 @@ public final class HexEditValidator {
      */
     private static final List<Integer> STRUCTURE_TERRAINS = List.of(
           Terrains.BUILDING, Terrains.BLDG_CF, Terrains.BLDG_ELEV, Terrains.BLDG_ARMOR, Terrains.BLDG_CLASS,
-          Terrains.BLDG_BASEMENT_TYPE, Terrains.BLDG_BASE_COLLAPSED,
+          Terrains.BLDG_BASEMENT_TYPE, Terrains.BLDG_BASE_COLLAPSED, Terrains.CORE_BUILDING_CLASS,
           Terrains.BRIDGE, Terrains.BRIDGE_CF, Terrains.BRIDGE_ELEV,
           Terrains.FUEL_TANK, Terrains.FUEL_TANK_CF, Terrains.FUEL_TANK_ELEV, Terrains.FUEL_TANK_MAGN);
 

@@ -73,6 +73,7 @@ public class CoreRulesManager implements RulesManager {
     private CoreRulesPSR coreRulesPSR = new CoreRulesPSR();
     private CoreRulesScanning coreRulesScanning = new CoreRulesScanning();
     private CoreRulesTerrain coreRulesTerrain = new CoreRulesTerrain();
+    private CoreRulesUrbanCombat coreRulesUrbanCombat = new CoreRulesUrbanCombat();
     private CoreRulesUnderwater coreRulesUnderwater = new CoreRulesUnderwater();
     private CoreRulesUnits coreRulesUnits = new CoreRulesUnits();
     private CoreRulesWeapons coreRulesWeapons = new CoreRulesWeapons();
@@ -179,6 +180,10 @@ public class CoreRulesManager implements RulesManager {
      * Returns the Core Rules implementation for terrain interactions.
      */
     public RulesTerrain getRulesTerrain() { return coreRulesTerrain; }
+
+    /** {@inheritDoc} */
+    @Override
+    public RulesUrbanCombat getRulesUrbanCombat() { return coreRulesUrbanCombat; }
 
     /**
      * {@inheritDoc}

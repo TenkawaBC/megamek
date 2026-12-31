@@ -415,6 +415,7 @@ public class BuildingEditHandler extends AbstractTWRuleHandler {
         hex.removeTerrain(Terrains.BLDG_CF);
         hex.removeTerrain(Terrains.BLDG_ELEV);
         hex.removeTerrain(Terrains.BLDG_CLASS);
+        hex.removeTerrain(Terrains.CORE_BUILDING_CLASS);
         hex.removeTerrain(Terrains.BLDG_ARMOR);
         hex.removeTerrain(Terrains.BLDG_BASEMENT_TYPE);
         hex.removeTerrain(Terrains.BLDG_BASE_COLLAPSED);

@@ -54,6 +54,7 @@ import megamek.common.units.QuadVee;
 import megamek.common.units.Tank;
 import megamek.common.units.Terrain;
 import megamek.common.units.Terrains;
+import megamek.common.enums.CoreBuildingClass;
 import megamek.common.weapons.handlers.plasma.PlasmaRifleHandler;
 
 public class CoreRulesTerrain extends RulesTerrain {
@@ -61,7 +62,7 @@ public class CoreRulesTerrain extends RulesTerrain {
     @Override
     public boolean isFireIgnitable(Hex hex) {
         if (hex.containsTerrain(Terrains.BUILDING)) {
-            return true;
+            return CoreBuildingClass.fromHex(hex) != CoreBuildingClass.CIVILIAN;
         }
         return hex.containsAnyTerrainOf(Terrains.WOODS, Terrains.JUNGLE, Terrains.FOLIAGE_ELEV)
               && !hex.containsAnyTerrainOf(Terrains.ICE, Terrains.MUD, Terrains.SNOW, Terrains.SWAMP);
@@ -80,9 +81,8 @@ public class CoreRulesTerrain extends RulesTerrain {
             return 0;
         }
         if (hex.containsTerrain(Terrains.BUILDING)) {
-            int buildingType = hex.terrainLevel(Terrains.BUILDING);
             int height = hex.terrainLevel(Terrains.BLDG_ELEV);
-            return ((buildingType >= 1) && (buildingType <= 4) && (height > 0)) ? buildingType * height : 0;
+            return height > 0 ? CoreBuildingClass.fromHex(hex).fireHeatPerLevel().orElse(0) * height : 0;
         }
         return 4;
     }

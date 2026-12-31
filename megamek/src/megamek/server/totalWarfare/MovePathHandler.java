@@ -1725,7 +1725,11 @@ class MovePathHandler extends AbstractTWRuleHandler {
             // check for building collapse
             IBuilding bldg = getGame().getBoard(curBoardId).getBuildingAt(curPos);
             if (bldg != null) {
-                gameManager.checkForCollapse(bldg, curPos, true, gameManager.getMainPhaseReport());
+                if (CoreUrbanCombatHandler.appliesTo(entity)) {
+                    gameManager.checkBuildingCollapseWhileMoving(bldg, entity, curPos);
+                } else {
+                    gameManager.checkForCollapse(bldg, curPos, true, gameManager.getMainPhaseReport());
+                }
             }
 
             // Don't interact with terrain when jumping onto a building or a bridge
@@ -4882,6 +4886,8 @@ class MovePathHandler extends AbstractTWRuleHandler {
 
             if ((stepMoveType != EntityMovementType.MOVE_JUMP)
                 && !shouldSkipDeploymentHexCollapse(md, curPos)
+                // Core roof support is checked only on arrival in a hex, not for turning or standing there
+                && !(CoreUrbanCombatHandler.appliesTo(entity) && curPos.equals(lastPos))
                 && (step.getClearance() == 0 || (entity.getMovementMode()
                                                       .isWiGE() && (step.getClearance() == 1))
                     || curElevation == curHex.terrainLevel(Terrains.BLDG_ELEV)

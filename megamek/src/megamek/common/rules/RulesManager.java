@@ -170,6 +170,13 @@ public interface RulesManager {
     public RulesTerrain getRulesTerrain();
 
     /**
+     * Provides the rules governing urban structures and their interactions with units.
+     *
+     * @return the urban combat rules in use
+     */
+    public RulesUrbanCombat getRulesUrbanCombat();
+
+    /**
      * Provides access to underwater rules, including submerged movement,
      * visibility, pressure effects, and underwater combat.
      *

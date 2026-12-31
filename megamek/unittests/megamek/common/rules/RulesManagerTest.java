@@ -23,8 +23,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import megamek.common.rules.core.CoreRulesManager;
 import megamek.common.rules.core.CoreRulesTarget;
+import megamek.common.rules.core.CoreRulesUrbanCombat;
 import megamek.common.rules.totalwarfare.TWRulesManager;
 import megamek.common.rules.totalwarfare.TWRulesTarget;
+import megamek.common.rules.totalwarfare.TWRulesUrbanCombat;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +54,8 @@ class RulesManagerTest {
         assertNotNull(totalWarfare.getRulesAmmo(), "Total warfare manager should provide ammo rules.");
         assertNotNull(core.getRulesTerrain(), "Core manager should provide terrain rules.");
         assertNotNull(totalWarfare.getRulesTerrain(), "Total warfare manager should provide terrain rules.");
+        assertInstanceOf(CoreRulesUrbanCombat.class, core.getRulesUrbanCombat());
+        assertInstanceOf(TWRulesUrbanCombat.class, totalWarfare.getRulesUrbanCombat());
         assertNotNull(core.getRulesUnderwater(), "Core manager should provide underwater rules.");
         assertNotNull(totalWarfare.getRulesUnderwater(), "Total warfare manager should provide underwater rules.");
     }

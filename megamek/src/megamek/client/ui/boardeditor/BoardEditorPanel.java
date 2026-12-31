@@ -1319,6 +1319,7 @@ public class BoardEditorPanel extends JPanel
               (type == Terrains.BLDG_CF) ||
               (type == Terrains.BLDG_ELEV) ||
               (type == Terrains.BLDG_CLASS) ||
+              (type == Terrains.CORE_BUILDING_CLASS) ||
               (type == Terrains.BLDG_BASE_COLLAPSED) ||
               (type == Terrains.BLDG_BASEMENT_TYPE) ||
               (type == Terrains.BRIDGE_CF) ||
@@ -2258,6 +2259,7 @@ public class BoardEditorPanel extends JPanel
                   BLDG_ARMOR,
                   BLDG_CF,
                   BLDG_CLASS,
+                  CORE_BUILDING_CLASS,
                   BLDG_FLUFF,
                   BLDG_BASE_COLLAPSED,
                   BLDG_BASEMENT_TYPE,

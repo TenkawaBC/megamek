@@ -60,6 +60,7 @@ import megamek.common.enums.BasementType;
 import megamek.common.equipment.FuelTank;
 import megamek.common.event.board.BoardEvent;
 import megamek.common.event.board.BoardListener;
+import megamek.common.game.Game;
 import megamek.common.hexArea.HexArea;
 import megamek.common.loaders.MapSettings;
 import megamek.common.units.AbstractBuildingEntity;
@@ -1680,6 +1681,12 @@ public class Board implements Serializable {
         type = Math.max(type, curHex.terrainLevel(Terrains.BRIDGE));
         type = Math.max(type, curHex.terrainLevel(Terrains.FUEL_TANK));
 
+        // Core civilian buildings under four levels leave no rubble (p. 136)
+        boolean leavesNoRubble = curHex.containsTerrain(Terrains.CORE_BUILDING_CLASS)
+              && (curHex.terrainLevel(Terrains.CORE_BUILDING_CLASS) == 1)
+              && (curHex.terrainLevel(Terrains.BLDG_ELEV) < 4)
+              && Game.rulesManager.getRulesUrbanCombat().usesCoreBuildingMovement();
+
         // Remove the building terrain.
         curHex.removeTerrain(Terrains.BUILDING);
         curHex.removeTerrain(Terrains.BLDG_CF);
@@ -1691,11 +1698,12 @@ public class Board implements Serializable {
         curHex.removeTerrain(Terrains.BRIDGE);
         curHex.removeTerrain(Terrains.BRIDGE_CF);
         curHex.removeTerrain(Terrains.BRIDGE_ELEV);
+        curHex.removeTerrain(Terrains.CORE_BUILDING_CLASS);
         // A destroyed section drops its field-repair badge along with the bridge terrain.
         curHex.removeTerrain(Terrains.BRIDGE_REPAIRED);
 
         // Add rubble terrain that matches the building type.
-        if (type > 0) {
+        if ((type > 0) && !leavesNoRubble) {
             int rubbleLevel = bldg.getBuildingType().getTypeValue();
             curHex.addTerrain(new Terrain(Terrains.RUBBLE, rubbleLevel));
         }
@@ -1757,6 +1765,7 @@ public class Board implements Serializable {
             curHex.removeTerrain(Terrains.BLDG_CF);
             curHex.removeTerrain(Terrains.BLDG_ELEV);
             curHex.removeTerrain(Terrains.BLDG_CLASS);
+            curHex.removeTerrain(Terrains.CORE_BUILDING_CLASS);
             curHex.removeTerrain(Terrains.BLDG_ARMOR);
             curHex.removeTerrain(Terrains.BLDG_BASEMENT_TYPE);
         }

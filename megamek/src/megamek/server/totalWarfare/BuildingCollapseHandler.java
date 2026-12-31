@@ -34,6 +34,7 @@
 package megamek.server.totalWarfare;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
@@ -49,6 +50,7 @@ import megamek.common.battleArmor.BattleArmor;
 import megamek.common.board.BoardLocation;
 import megamek.common.board.Coords;
 import megamek.common.compute.Compute;
+import megamek.common.enums.CoreBuildingClass;
 import megamek.common.enums.HitDamageType;
 import megamek.common.equipment.GunEmplacement;
 import megamek.common.equipment.MiscType;
@@ -57,6 +59,7 @@ import megamek.common.net.enums.PacketCommand;
 import megamek.common.net.packets.Packet;
 import megamek.common.rolls.PilotingRollData;
 import megamek.common.units.*;
+import megamek.common.units.Mek;
 import megamek.logging.MMLogger;
 
 public class BuildingCollapseHandler extends AbstractTWRuleHandler {
@@ -210,7 +213,10 @@ public class BuildingCollapseHandler extends AbstractTWRuleHandler {
                             collapse = true;
                         }
                     } else {
-                        loads[floor] += load;
+                        // Core Meks use roof support Destroy Checks instead of load on the roof and upper floors
+                        if ((floor == 0) || !CoreUrbanCombatHandler.appliesTo(entity)) {
+                            loads[floor] += load;
+                        }
                         if (loads[floor] > currentCF) {
                             // If the load on any floor but the first floor
                             // exceeds the building's current CF it collapses.
@@ -378,6 +384,15 @@ public class BuildingCollapseHandler extends AbstractTWRuleHandler {
         // Get the Vector of Entities at these coordinates.
         final List<Entity> vector = positionMap.get(BoardLocation.of(coords, bldg.getBoardId()));
 
+        // Read the Core building class before the collapse removes the terrain
+        final Hex structureHex = getGame().getBoard(bldg.getBoardId()).getHex(coords);
+        final boolean bridgeOnly = !structureHex.containsTerrain(Terrains.BUILDING)
+              && structureHex.containsTerrain(Terrains.BRIDGE);
+        final boolean useCoreRules = Game.rulesManager.getRulesUrbanCombat().usesCoreBuildingMovement();
+        final CoreBuildingClass coreClass = (useCoreRules
+              && (bridgeOnly || structureHex.containsTerrain(Terrains.BUILDING)))
+              ? CoreBuildingClass.fromHex(structureHex) : null;
+
         // Are there any Entities at these coords?
         if (vector != null) {
             // How many levels does this building have in this hex?
@@ -402,6 +417,10 @@ public class BuildingCollapseHandler extends AbstractTWRuleHandler {
                 }
                 return 0;
             });
+            // Core resolves damage to Meks inside before Meks fall from the roof onto them
+            if (coreClass != null) {
+                vector.sort(Comparator.comparingInt(Entity::getElevation));
+            }
             // Walk through the entities in this position.
             for (Entity entity : vector) {
                 // all gun emplacements are simply destroyed
@@ -433,6 +452,12 @@ public class BuildingCollapseHandler extends AbstractTWRuleHandler {
                     if (isWiGEFlyingOver(entity, numFloors)) {
                         dropWiGEOverRubble(entity, coords, bldg.getBoardId(), vPhaseReport);
                     }
+                    continue;
+                }
+
+                if ((coreClass != null) && CoreUrbanCombatHandler.appliesTo(entity)) {
+                    applyCoreCollapse((Mek) entity, coreClass, bridgeOnly, numFloors, coords, bldg.getBoardId(),
+                          vPhaseReport);
                     continue;
                 }
 
@@ -512,8 +537,9 @@ public class BuildingCollapseHandler extends AbstractTWRuleHandler {
             getGame().getBoard(bldg.getBoardId()).collapseBuilding(coords);
             disableIndustrialElevatorAt(coords, bldg.getBoardId());
         }
-        // if more than half of the hexes are gone, collapse all
-        if (bldg.getCollapsedHexCount() > ((double) bldg.getOriginalHexCount() / 2.0)) {
+        // if more than half of the hexes are gone, collapse all. In Core this only applies to bridges.
+        if ((!useCoreRules || bridgeOnly || (bldg instanceof BuildingEntity))
+              && (bldg.getCollapsedHexCount() > ((double) bldg.getOriginalHexCount() / 2.0))) {
             for (Enumeration<Coords> coordsEnum = bldg.getCoords(); coordsEnum.hasMoreElements(); ) {
                 coords = coordsEnum.nextElement();
                 collapseBuilding(bldg, getGame().getPositionMapMulti(), coords, vPhaseReport);
@@ -522,6 +548,46 @@ public class BuildingCollapseHandler extends AbstractTWRuleHandler {
                 vPhaseReport.addAll(gameManager.destroyEntity(buildingEntity, "building collapse"));
             }
         }
+    }
+
+    /** Core pp. 136-137: half the Threshold per building level above the Mek, or a full fall from the roof. */
+    private void applyCoreCollapse(Mek mek, CoreBuildingClass buildingClass, boolean bridgeOnly, int numFloors,
+          Coords coords, int boardId, Vector<Report> vPhaseReport) {
+        int elevation = mek.getElevation();
+        if (buildingClass == CoreBuildingClass.CIVILIAN) {
+            mek.setElevation(0);
+            gameManager.entityUpdate(mek.getId());
+            return;
+        }
+
+        if (elevation < numFloors) {
+            // A bridge falling onto a Mek counts as one level
+            int levels = bridgeOnly ? 1 : Math.max(0, numFloors - elevation - mek.height() - 1);
+            int damage = Game.rulesManager.getRulesEnvironment()
+                  .gravityCollapseDamage(mek,
+                        buildingClass.collapseDamage(levels),
+                        getGame().getPlanetaryConditions().getGravity());
+            if (damage > 0) {
+                Report report = new Report(6455);
+                report.indent();
+                report.subject = mek.getId();
+                report.add(mek.getDisplayName());
+                report.add(damage);
+                vPhaseReport.add(report);
+                for (int remaining = damage; remaining > 0; remaining -= 5) {
+                    HitData hit = mek.rollHitLocation(ToHitData.HIT_NORMAL, ToHitData.SIDE_FRONT);
+                    hit.setGeneralDamageType(HitDamageType.DAMAGE_PHYSICAL_NONATTACK);
+                    vPhaseReport.addAll(gameManager.damageEntity(mek, hit, Math.min(5, remaining)));
+                }
+            }
+        }
+
+        if (elevation > 0) {
+            PilotingRollData psr = mek.getBasePilotingRoll();
+            mek.addPilotingModifierForTerrain(psr, coords, boardId);
+            vPhaseReport.addAll(gameManager.doEntityFallsInto(mek, coords, psr, true));
+        }
+        gameManager.entityUpdate(mek.getId());
     }
 
     /**

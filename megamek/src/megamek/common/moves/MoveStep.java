@@ -745,6 +745,18 @@ public class MoveStep implements Serializable {
                                                   elevation,
                                                   climbMode()));
             }
+
+            if ((entity instanceof Mek) && !entity.getMovementMode().isWiGE()
+                  && Game.rulesManager.getRulesUrbanCombat().usesCoreBuildingMovement()
+                  && !prev.getPosition().equals(getPosition())) {
+                Hex source = game.getBoard(boardId).getHex(prev.getPosition());
+                Hex destination = game.getBoard(boardId).getHex(getPosition());
+                boolean onRoof = source.containsTerrain(Terrains.BUILDING)
+                      && (prev.getElevation() == source.terrainLevel(Terrains.BLDG_ELEV));
+                if (destination.containsTerrain(Terrains.BUILDING)) {
+                    setElevation(onRoof ? destination.terrainLevel(Terrains.BLDG_ELEV) : 0);
+                }
+            }
         }
 
         // if this is a flying aero, then there is no MP cost for moving
@@ -3655,6 +3667,10 @@ public class MoveStep implements Serializable {
             int elevationCostReduction = Game.rulesManager.getRulesTerrain()
                                                           .getRoadElevationCostDifference(srcHex, destHex,
                                                                                                    deltaElevation);
+            if (isMek && Game.rulesManager.getRulesUrbanCombat().usesCoreBuildingMovement()
+                  && (srcHex.containsTerrain(Terrains.BUILDING) || destHex.containsTerrain(Terrains.BUILDING))) {
+                elevationCostReduction = 0;
+            }
             if (entity.hasAbility(OptionsConstants.PILOT_TM_MOUNTAINEER)) {
                 mp += Math.max(0, deltaElevation - 1 - elevationCostReduction);
             } else {
@@ -3685,7 +3701,10 @@ public class MoveStep implements Serializable {
         }
 
         // If we're entering a building, all non-infantry pay additional MP.
-        if (nDestEl < destHex.terrainLevel(Terrains.BLDG_ELEV)) {
+        if (isMek && Game.rulesManager.getRulesUrbanCombat().usesCoreBuildingMovement()
+              && destHex.containsTerrain(Terrains.BUILDING) && (elevation == 0)) {
+            mp++;
+        } else if (nDestEl < destHex.terrainLevel(Terrains.BLDG_ELEV)) {
             IBuilding bldg = game.getBoard(boardId).getBuildingAt(getPosition());
             // check for inside hangar movement
             if (!isInfantry && !isSuperHeavyMek) {
@@ -3869,6 +3888,35 @@ public class MoveStep implements Serializable {
 
         IBuilding bld = game.getBoard(boardId).getBuildingAt(dest);
 
+        boolean coreMekBuildings = (entity instanceof Mek) && !entity.getMovementMode().isWiGE()
+              && Game.rulesManager.getRulesUrbanCombat().usesCoreBuildingMovement();
+        if (coreMekBuildings && isJumping() && !src.equals(dest)
+              && src.equals(entity.getPosition()) && srcHex.containsTerrain(Terrains.BUILDING)
+              && (srcEl < srcHex.terrainLevel(Terrains.BLDG_ELEV))
+              && destHex.containsTerrain(Terrains.BUILDING)) {
+            return false;
+        }
+        if (coreMekBuildings && !isJumping() && !src.equals(dest)) {
+            boolean sourceRoof = srcHex.containsTerrain(Terrains.BUILDING)
+                  && (srcEl == srcHex.terrainLevel(Terrains.BLDG_ELEV));
+            boolean destinationBuilding = destHex.containsTerrain(Terrains.BUILDING);
+            if (sourceRoof) {
+                if (!destinationBuilding) {
+                    return false;
+                }
+                int roofChange = destHex.getLevel() + destHex.terrainLevel(Terrains.BLDG_ELEV) - srcAlt;
+                if ((roofChange > 0) || (roofChange < -1)
+                      || ((roofChange < 0) && isThisStepBackwards())) {
+                    return false;
+                }
+            } else if (destinationBuilding) {
+                if ((elevation != 0) || isClimbing || (bld != null && bld.getBuildingType() == BuildingType.WALL)
+                      || !Game.rulesManager.getRulesUrbanCombat().canEnterBuildingNormally((Mek) entity, destHex)) {
+                    return false;
+                }
+            }
+        }
+
         final int destAlt;
         // For buildings (but NOT bridges), when entering from ground level in climbMode,
         // use floor elevation. Bridges should use the bridge elevation instead.
@@ -3878,7 +3926,7 @@ public class MoveStep implements Serializable {
                                               .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_CLIMBING)
                                           && climbMode
                                           && ClimbingHelper.canClimb(entity, isProne());
-        if (bld != null && getEntity().getElevation() == 0 && climbMode
+        if (bld != null && getEntity().getElevation() == 0 && climbMode && !coreMekBuildings
             && !destHex.containsTerrain(Terrains.BRIDGE)
             && !tacOpsClimbingAvailable) {
             destAlt = destHex.floor();

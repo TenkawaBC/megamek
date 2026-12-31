@@ -54,6 +54,7 @@ public class TWRulesManager implements RulesManager {
     private TWRulesPSR twRulesPsr = new TWRulesPSR();
     private CoreRulesScanning missionScanning = new CoreRulesScanning();
     private TWRulesTerrain twRulesTerrain = new TWRulesTerrain();
+    private TWRulesUrbanCombat twRulesUrbanCombat = new TWRulesUrbanCombat();
     private TWRulesUnderwater twRulesUnderwater = new TWRulesUnderwater();
     private TWRulesUnits twRulesUnits = new TWRulesUnits();
     private TWRulesWeapons twRulesWeapons = new TWRulesWeapons();
@@ -161,6 +162,10 @@ public class TWRulesManager implements RulesManager {
      * Returns the Total Warfare implementation for terrain interactions.
      */
     public RulesTerrain getRulesTerrain() { return twRulesTerrain; }
+
+    /** {@inheritDoc} */
+    @Override
+    public RulesUrbanCombat getRulesUrbanCombat() { return twRulesUrbanCombat; }
 
     /**
      * {@inheritDoc}

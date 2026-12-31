@@ -201,6 +201,9 @@ public class Terrains implements Serializable {
     // level = shaft bottom elevation, exits encodes (shaftTop << 8) | capacityTens
     public static final int INDUSTRIAL_ELEVATOR = 61;
 
+    /** Optional Core class override: 1 civilian, 2 light, 3 medium, 4 heavy, 5 hardened, 6 Castle Brian. */
+    public static final int CORE_BUILDING_CLASS = 62;
+
     /**
      * Marks a bridge hex whose section was rebuilt in-game by Bridge-Building Engineers (the unofficial bridge-repair
      * option), so the board view can badge it as a field repair. A data-only marker carried alongside the BRIDGE
@@ -229,7 +232,7 @@ public class Terrains implements Serializable {
                                             "incline_top", "incline_bottom", "incline_high_top", "incline_high_bottom",
                                             "foliage_elev", "black_ice", "sky",
                                             "deployment_zone", "hazardous_liquid", "ultra_sublevel",
-                                            "bridge_repaired", "industrial_elevator" };
+                                            "bridge_repaired", "industrial_elevator", "core_building_class" };
 
     /** Terrains in this set are hidden in the Editor, not saved to board files and handled internally. */
     public static final HashSet<Integer> AUTOMATIC = new HashSet<>(Arrays.asList(

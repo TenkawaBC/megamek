@@ -43,17 +43,35 @@ import java.util.stream.Stream;
 import megamek.common.enums.MoveStepType;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.equipment.EquipmentTypeLookup;
+import megamek.common.game.Game;
+import megamek.common.rules.RulesManager;
+import megamek.common.rules.totalwarfare.TWRulesManager;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
 import megamek.common.units.EntityMovementMode;
 import megamek.common.units.SupportTank;
 import megamek.common.units.Tank;
 import megamek.common.units.TripodMek;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 public class BuildingTest extends GameBoardTestCase {
+
+    private RulesManager previousRules;
+
+    @BeforeEach
+    void useTotalWarfareRules() {
+        previousRules = Game.rulesManager;
+        Game.rulesManager = new TWRulesManager();
+    }
+
+    @AfterEach
+    void restoreRules() {
+        Game.rulesManager = previousRules;
+    }
 
     static {
         // Single height-2 building in center hex, surrounded by clear terrain

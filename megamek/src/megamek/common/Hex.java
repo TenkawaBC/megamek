@@ -889,6 +889,13 @@ public class Hex implements Serializable {
                   + "the bridge type, bridge elevation and the bridge CF.");
         }
 
+        if (containsTerrain(Terrains.CORE_BUILDING_CLASS)
+              && (!containsAnyTerrainOf(Terrains.BUILDING, Terrains.BRIDGE)
+                    || (terrainLevel(Terrains.CORE_BUILDING_CLASS) < 1)
+                    || (terrainLevel(Terrains.CORE_BUILDING_CLASS) > 6))) {
+            newErrors.add("Core building class requires a building or bridge and a level from 1 to 6.");
+        }
+
         // Fuel Tanks must have all of FUEL_TANK, _ELEV, _CF and _MAGN
         if (containsAnyTerrainOf(Terrains.FUEL_TANK, Terrains.FUEL_TANK_CF,
               Terrains.FUEL_TANK_ELEV, Terrains.FUEL_TANK_MAGN)
